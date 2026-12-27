@@ -1,0 +1,8 @@
+{
+  "appId": "com.sheshward.game",
+  "appName": "শেষ ওয়ার্ড",
+  "webDir": "www",
+  "backgroundColor": "#06100d",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
