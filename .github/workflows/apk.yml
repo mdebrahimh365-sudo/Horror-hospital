@@ -1,1 +1,50 @@
+name: Build Android APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths: ['web/**', 'app/**', '.github/workflows/apk.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Capacitor and add the Android project
+        working-directory: app
+        run: |
+          npm install
+          rm -rf www && cp -r ../web www
+          npx cap add android
+          python3 patch_android.py
+          npx cap sync android
+      - name: Build the APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Name the file
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk shesh-ward.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shesh-ward-apk
+          path: shesh-ward.apk
+      - name: Publish a download link (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: শেষ ওয়ার্ড APK (সর্বশেষ)
+          body: নিচের shesh-ward.apk ডাউনলোড করে ফোনে ইনস্টল করুন।
+          files: shesh-ward.apk
+          make_latest: true
